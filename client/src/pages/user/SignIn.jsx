@@ -22,35 +22,6 @@ const schema = z.object({
   password: z.string().min(1, { message: "password required" }),
 });
 
-// export const refreshToken = async (dispatch,getState) => {
-//   const { authSlice } = getState();
-
-//   if (!authSlice.refreshToken) {
-//     // No refresh token available, handle the situation (e.g., log out the user)
-//     dispatch(logout());
-//     return;
-//   }
-
-//   try {
-//     const res = await fetch('/api/auth/refresh', {
-//       method: 'POST',
-//       credentials: 'include', // Include cookies in the request
-//     });
-
-//     const data = await res.json();
-
-//     if (!res.ok) {
-//       dispatch(refreshTokenFailure(data));
-//       return;
-//     }
-
-//     // The server should set the new access token and refresh token in the response cookies
-//     dispatch(refreshTokenSuccess(data));
-//   } catch (err) {
-//     dispatch(signInFailure(err));
-//   }
-// }
-
 function SignIn() {
   const {
     register,
@@ -62,12 +33,10 @@ function SignIn() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const onSubmit = async (formData, e) => {
-    const BASE_URL = import.meta.env.VITE_PRODUCTION_BACKEND_URL;
-    e.preventDefault();
+  const onSubmit = async (formData) => {
     try {
       dispatch(signInStart());
-      const res = await fetch(`${BASE_URL}/api/auth/signin`, {
+      const res = await fetch(`/api/auth/signin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -75,18 +44,17 @@ function SignIn() {
       const data = await res.json();
       
       if (data?.accessToken) {
-        localStorage.removeItem(("accessToken"))
+        localStorage.removeItem("accessToken")
         localStorage.setItem("accessToken", data.accessToken);
       }
       if (data?.refreshToken) {
-        localStorage.removeItem(("refreshToken"))
+        localStorage.removeItem("refreshToken")
         localStorage.setItem("refreshToken", data.refreshToken)
       }
 
       if (data.succes === false || !res.ok) {
         dispatch(loadingEnd());
         dispatch(signInFailure(data));
-
         return;
       }
       if (data.isAdmin) {
@@ -101,8 +69,6 @@ function SignIn() {
         dispatch(loadingEnd());
         dispatch(signInFailure(data));
       }
-      dispatch(loadingEnd());
-      dispatch(signInFailure("something went wrong"));
     } catch (error) {
       dispatch(loadingEnd());
       dispatch(signInFailure(error));
@@ -168,13 +134,11 @@ function SignIn() {
               <p className="text-[10px] border-r border-black">
                 No account?{" "}
                 <span className="text-blue-600 pr-2">
-                  {" "}
                   <Link to={`/signup`}>Sign Up</Link>
                 </span>
               </p>
               <p className="text-[10px] pl-2 text-blue-600">forgot password</p>
             </div>
-
             <p className="text-[10px] text-red-600">
               {isError ? isError.message || "something went wrong" : " "}
             </p>
@@ -191,7 +155,6 @@ function SignIn() {
             </span>
             <span className="bg-green-300 w-20 h-[.1px]"> </span>
           </div>
-
           <OAuth />
         </div>
       </div>

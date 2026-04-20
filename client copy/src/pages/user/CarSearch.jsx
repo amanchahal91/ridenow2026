@@ -32,17 +32,17 @@ const schema = z.object({
 
   dropofftime: z.object(
     {
-      $L: z.string(), // Language code
-      $d: z.date(), // Date object
-      $y: z.number(), // Year
-      $M: z.number(), // Month (0-indexed)
-      $D: z.number(), // Day of month
-      $W: z.number(), // Day of week (0-indexed, starting from Sunday)
-      $H: z.number(), // Hour
-      $m: z.number(), // Minute
-      $s: z.number(), // Second
-      $ms: z.number(), // Millisecond
-      $isDayjsObject: z.boolean(), // Indicator for Day.js object
+      $L: z.string(),
+      $d: z.date(),
+      $y: z.number(),
+      $M: z.number(),
+      $D: z.number(),
+      $W: z.number(),
+      $H: z.number(),
+      $m: z.number(),
+      $s: z.number(),
+      $ms: z.number(),
+      $isDayjsObject: z.boolean(),
     },
     { message: "drop-off time is required" }
   ),
@@ -78,13 +78,10 @@ const CarSearch = () => {
 
   const dispatch = useDispatch();
 
-  //useEffect to fetch data from backend for locations
   useEffect(() => {
-    // fetchModelData(dispatch);
     fetchLov();
   }, []);
 
-  //for showing appropriate locations according to districts
   useEffect(() => {
     if (selectedDistrict !== null) {
       const showLocationInDistrict = wholeData
@@ -96,11 +93,9 @@ const CarSearch = () => {
     }
   }, [selectedDistrict]);
 
-  //search cars
   const hanldeData = async (data) => {
     try {
       if (data) {
-        //preserving the selected data for later use
         dispatch(setSelectedData(data));
 
         const pickupDate = data.pickuptime.$d;
@@ -112,7 +107,7 @@ const CarSearch = () => {
           pickUpLocation: data.pickup_location,
         };
 
-        const res = await fetch("api/user/showSingleofSameModel", {
+        const res = await fetch("/api/user/showSingleofSameModel", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -134,23 +129,9 @@ const CarSearch = () => {
 
         if (res.ok) {
           reset({
-            pickuptime: null, // Reset pickuptime to null
-            dropofftime: null, // Reset dropofftime to null
+            pickuptime: null,
+            dropofftime: null,
           });
-
-          const pickupDistrictElement = document.getElementById("pickup_district");
-          const pickupLocationElement = document.getElementById("pickup_location");
-          const dropoffLocationElement = document.getElementById("dropoff_location");
-
-          if (pickupDistrictElement) {
-            pickupDistrictElement.innerHTML = "";
-          }
-          if (pickupLocationElement) {
-            pickupLocationElement.innerHTML = "";
-          }
-          if (dropoffLocationElement) {
-            dropoffLocationElement.innerHTML = "";
-          }
         }
       }
     } catch (error) {
@@ -158,18 +139,14 @@ const CarSearch = () => {
     }
   };
 
-  //this is to ensure there will be 1 day gap between pickup and dropoff date
-
   const oneDayGap = pickup && pickup.add(1, "day");
 
   return (
     <>
-      <section id="booking-section" className="book-section relative z-10 mt-[50px]  mx-auto max-w-[1500px] bg-white">
-        {/* overlay */}
-
+      <section id="booking-section" className="book-section relative z-10 mt-[50px] mx-auto max-w-[1500px] bg-white">
         <div className="container bg-white">
-          <div className="book-content   ">
-            <div className="book-content__box ">
+          <div className="book-content">
+            <div className="book-content__box">
               <h2>Book a car</h2>
 
               <p className="error-message">
@@ -195,14 +172,13 @@ const CarSearch = () => {
                           id="pickup_district"
                           className="p-2 capitalize"
                           select
-                          // required
                           error={Boolean(errors.pickup_district)}
                           onChange={(e) => {
                             field.onChange(e.target.value);
                             dispatch(setSelectedDistrict(e.target.value));
                           }}
                         >
-                          {isLoading == true && (
+                          {isLoading && (
                             <MenuItem value="">
                               <span className="animate-pulse">Loading</span> <span className="animate-pulse">...</span>
                             </MenuItem>
@@ -219,7 +195,7 @@ const CarSearch = () => {
                     {errors.pickup_district && <p className="text-red-500">{errors.pickup_district.message}</p>}
                   </div>
 
-                  <div className="box-form__car-type ">
+                  <div className="box-form__car-type">
                     <label htmlFor="pickup_location">
                       <IconMapPinFilled className="input-icon" /> &nbsp; Pick-up Location <p className="text-red-500">*</p>
                     </label>
@@ -231,7 +207,6 @@ const CarSearch = () => {
                           {...field}
                           id="pickup_location"
                           select
-                          // required
                           className="md:mb-10 capitalize"
                           placeholder={"pick up location"}
                           onChange={(e) => field.onChange(e.target.value)}
@@ -243,7 +218,6 @@ const CarSearch = () => {
                             </MenuItem>
                           )}
                           {!isLoading && <MenuItem value="">Select a specific location</MenuItem>}
-                          {/* conditionaly rendering options based on district selected or not */}
                           {locationsOfDistrict &&
                             locationsOfDistrict.map((availableLocations, idx) => (
                               <MenuItem value={availableLocations} key={idx}>
@@ -260,7 +234,6 @@ const CarSearch = () => {
                     <label>
                       <IconMapPinFilled className="input-icon" /> &nbsp; Drop-of Location <p className="text-red-500">*</p>
                     </label>
-
                     <Controller
                       name="dropoff_location"
                       control={control}
@@ -268,11 +241,10 @@ const CarSearch = () => {
                         <TextField
                           {...field}
                           select
-                          // required
                           error={Boolean(errors.dropoff_location)}
                           id="dropoff_location"
                           className="md:mb-10 capitalize"
-                          placeholder={"pick up location"}
+                          placeholder={"drop off location"}
                           onChange={(e) => field.onChange(e.target.value)}
                         >
                           {isLoading && (
@@ -280,8 +252,7 @@ const CarSearch = () => {
                               <span className="animate-pulse">Loading</span> <span className="animate-pulse">...</span>
                             </MenuItem>
                           )}
-                          {isLoading && <MenuItem value="">Select a specific location</MenuItem>}
-                          {/* conditionaly rendering options based on district selected or not */}
+                          {!isLoading && <MenuItem value="">Select a specific location</MenuItem>}
                           {locationsOfDistrict &&
                             locationsOfDistrict.map((availableLocations, idx) => (
                               <MenuItem value={availableLocations} key={idx}>
@@ -310,8 +281,8 @@ const CarSearch = () => {
                               value={field.value}
                               minDate={dayjs()}
                               onChange={(newValue) => {
-                                field.onChange(newValue); // Update the form field value
-                                setPickup(newValue); // Update the pickup state
+                                field.onChange(newValue);
+                                setPickup(newValue);
                               }}
                             />
                           </DemoContainer>
@@ -331,7 +302,12 @@ const CarSearch = () => {
                       render={({ field }) => (
                         <LocalizationProvider dateAdapter={AdapterDayjs}>
                           <DemoContainer components={["DateTimePicker"]}>
-                            <DateTimePicker label="Dropoff time" {...field} value={field.value} minDate={pickup ? oneDayGap : dayjs()} />
+                            <DateTimePicker
+                              label="Dropoff time"
+                              {...field}
+                              value={field.value}
+                              minDate={pickup ? oneDayGap : dayjs()}
+                            />
                           </DemoContainer>
                         </LocalizationProvider>
                       )}
